@@ -15,6 +15,10 @@ jobs:
     timeout-minutes: 120
     env:
       CARGO_TERM_COLOR: always
+      # The runner is not a TDX machine. With CVM_AGENT_STUB=true the code
+      # returns empty attestation evidence instead of calling the portal
+      # socket. The three programs and the test process both need it.
+      CVM_AGENT_STUB: "true"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -57,15 +61,14 @@ jobs:
         run: cargo build --locked --bins
 
       # The client tests call fixed ports: secure-signer 9001, guardian 9002,
-      # validator 9003 (src/client). The runner is not a TDX machine, so the
-      # programs run with CVM_AGENT_STUB=true, which returns empty attestation
-      # evidence. Each program gets its own folder for its keys.
+      # validator 9003 (src/client). They get CVM_AGENT_STUB from the job env.
+      # Each program gets its own folder for its keys.
       - name: Start the three programs for the client tests
         run: |
           start() {
             dir="$RUNNER_TEMP/servers/$1"
             mkdir -p "$dir"
-            (cd "$dir" && env "$2=$3" CVM_AGENT_STUB=true RUST_LOG=info \
+            (cd "$dir" && env "$2=$3" RUST_LOG=info \
               nohup "$GITHUB_WORKSPACE/target/debug/$1" > "$dir.log" 2>&1 &)
           }
           start secure-signer SECURE_SIGNER_PORT 9001
