@@ -335,17 +335,65 @@ components:
   schemas:
     PublicIdentity:
       type: object
+      description: |
+        A public key in the form that the SessionRegistry contract uses: the
+        key type and the key. Note the field name `typeId` (camel case), not
+        `type_id`.
       properties:
-        typeId: { type: integer, description: 'The key type, as the SessionRegistry contract uses it.' }
-        key: { type: string, description: 'The public key, `0x` hex.' }
+        typeId:
+          type: integer
+          example: 3
+          description: 'The key type. `3` is a secp256k1 key. Both keys below had type `3` in our runs.'
+        key:
+          type: string
+          example: '0x046e3100026be91a2d2dbb1d7f950e75546d9985a8c7112d180445afc7fd9c389a70c3ddf31f7cda7a53f0f08bf7d4d910dc2c09e770783c362ced366b458b7a9b'
+          description: 'The public key, `0x` hex. For type `3` it is the uncompressed key: 65 bytes, starting with `04`.'
     AttestationEvidence:
       type: object
-      description: The portal signature over the new key, and the session that made it.
+      description: |
+        The proof that the new key was made inside a TDX machine that runs a
+        known workload. It replaces the SGX fields `raw_report`,
+        `signed_report` and `signing_cert` of the older version.
+
+        The portal signs the message with the session key. To check the
+        proof, call `SessionRegistry.verifySessionSignature` with
+        `session_id`, `session_public_key`, the signed digest and
+        `signature`, then `SessionRegistry.getSession(session_id)` to read
+        the workload id. See "Check an attestation" on the site.
+
+        With `CVM_AGENT_STUB=true` (tests only), the program does not ask the
+        portal, and all four fields have empty or zero values.
       properties:
         session_id: { type: string, description: 'The session id, `0x` hex (32 bytes).' }
-        signature: { type: string, description: 'The portal signature, hex.' }
-        session_public_key: { $ref: '#/components/schemas/PublicIdentity' }
-        owner_public_key: { $ref: '#/components/schemas/PublicIdentity' }
+        signature: { type: string, description: 'The portal signature, `0x` hex (65 bytes).' }
+        session_public_key:
+          allOf: [ { $ref: '#/components/schemas/PublicIdentity' } ]
+          description: |
+            The public key of the session. The portal made the session key
+            when the machine started, and registered the session on chain.
+            `signature` was made with this key. Give `typeId` and `key` as
+            they are to `SessionRegistry.verifySessionSignature`.
+        owner_public_key:
+          allOf: [ { $ref: '#/components/schemas/PublicIdentity' } ]
+          description: |
+            The public key of the session owner: the operator key that was
+            given with `--owner-key` to `atakit cloud deploy` when the machine
+            started. The caller does not send it. The program reads it from
+            the portal: it asks the portal for the evidence of the session,
+            checks that this evidence is for the same session and the same
+            session key as `signature`, and takes the owner key from the
+            owner's signed approval in it. If the portal cannot give the
+            owner key (for example, the session is bound only locally and not
+            registered on chain), the call fails with an error and returns no
+            evidence. On the secure-signer this is HTTP 500, and the new key is
+            already saved on the disk at that point.
+
+            The program itself does not check this key against anything. A
+            contract that wants to know who runs the machine can compare it
+            with `SessionRegistry.getSessionOwner(session_id)`, which returns
+            the fingerprint of the owner key. The Puffer guardian contract
+            used in our Hoodi test does this check, and it needs type `3`
+            and a 65-byte key.
     KeyGenResponse:
       type: object
       properties:

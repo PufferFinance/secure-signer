@@ -12,7 +12,7 @@ Each program runs as an Automata `atakit` workload in an Intel TDX confidential 
 
 | Part | What it is |
 | --- | --- |
-| TDX machine | A confidential virtual machine on Intel TDX hardware. We use Google Cloud `c3-standard-4` machines with the Automata Linux image `automata-linux:v0.3.1-debug`. |
+| TDX machine | A confidential virtual machine on Intel TDX hardware. We use Google Cloud `c3-standard-4` machines with an Automata Linux base image. Which image, and why it will change: see [Base image]({{ site.baseurl }}/run-on-tdx/#base-image). |
 | Workload | One program packed as a container with its settings. The files are in `container/<program>/atakit-workload.toml`. Building a workload gives an archive (`.atawl`) and a measurement of it. |
 | Workload id | The id of a published workload. It is made from the publisher key, the workload name and the version. It takes the place of the SGX `MRENCLAVE` value. |
 | Automata portal | A service inside the TDX machine. The programs talk to it through the socket `/run/atakit-portal.sock`. It holds the session key and signs data for the program. |

@@ -125,6 +125,8 @@ atakit keys ls
 
 You should see the three keys `publisher`, `session_owner` and `gas`.
 
+The `image` line is the debug base image that these steps were run with. It is not for production. When the [Base image]({{ site.baseurl }}/run-on-tdx/#base-image) part of "Run it on a TDX machine" names a new image, use that one here.
+
 The SessionRegistry address is the same one that the guardian workload file (`container/guardian/atakit-workload.toml`) uses. The guardian checks sessions at that address, so the emulator must register them there too. The cloud part is not used to reach any cloud: the emulator only reads the machine type from it.
 
 ## 5. Start the local test chains
