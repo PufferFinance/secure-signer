@@ -1,6 +1,7 @@
 use crate::common::{
     bls_keygen_helper::register_new_bls_key, eth_keygen_helper::register_new_eth_key,
 };
+use puffersecuresigner::crypto::eth_keys;
 use puffersecuresigner::enclave::types::ListKeysResponse;
 
 use super::read_secure_signer_port;
@@ -123,9 +124,11 @@ pub async fn bls_key_exists(bls_pk_hex: &str, port: Option<u16>) -> bool {
     })
 }
 
-/// Verifies the supplied eth_pk_hex is one of the returned keys when querying the Secure-Signer's known eth keys
+/// Verifies the supplied eth_pk_hex is one of the returned keys when querying the Secure-Signer's known eth keys.
+/// Keygen returns the 65 byte key, the list route returns the 33 byte (compressed) key.
 pub async fn eth_key_exists(eth_pk_hex: &str, port: Option<u16>) -> bool {
-    let eth_pk_hex: String = strip_0x_prefix!(eth_pk_hex);
+    let pk = eth_keys::eth_pk_from_hex_uncompressed(&eth_pk_hex.to_string()).unwrap();
+    let eth_pk_hex: String = eth_keys::eth_pk_to_hex(&pk);
     let (keys, status) = make_list_request(ListRequestKind::ETH, port).await.unwrap();
     assert_eq!(status, 200);
     let keys = keys.data;
