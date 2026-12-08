@@ -6,7 +6,7 @@ nav_order: 7
 
 # Moving from the SGX version
 
-This page is for people who ran or called the SGX version of Secure-Signer. It lists what changed for a caller and for an operator. The old version is described in [The older SGX version](sgx-version).
+This page is for people who ran or called the SGX version of Secure-Signer. It lists what changed for a caller and for an operator. The old version is described in [The older SGX version]({{ site.baseurl }}/sgx-version/).
 
 ## What changed, in short
 
@@ -16,7 +16,7 @@ This page is for people who ran or called the SGX version of Secure-Signer. It l
 | Cloud | Azure DC-Series machines | Google Cloud `c3-standard-4` machines |
 | Proof for a new key | Intel attestation report (EPID, through Intel's attestation service) | Signature of a session that is registered on chain (Automata portal and SessionRegistry) |
 | What identifies the code | `MRENCLAVE` (and `MRSIGNER`) | Workload id |
-| How a caller checks it | Check the Intel certificate chain and the report locally | Call `SessionRegistry.verifySessionSignature` and `getSession` (see [Check an attestation](check-attestation)) |
+| How a caller checks it | Check the Intel certificate chain and the report locally | Call `SessionRegistry.verifySessionSignature` and `getSession` (see [Check an attestation]({{ site.baseurl }}/check-attestation/)) |
 | How it starts | `occlum run /bin/secure-signer <port>` in a container with the SGX devices | `atakit` workload on a TDX machine, or the program started directly |
 | Container | Ubuntu 20.04 with SGX and Occlum packages | Debian bookworm-slim with `ca-certificates` and `libssl3` |
 | Key folder | `./etc/keys/` in the Occlum file system | `./data/keys/` on the encrypted data disk |

@@ -8,7 +8,7 @@ nav_order: 6
 
 Every key generation answer carries an `evidence` object. With it, anyone can check on chain that the key was made inside a workload that runs in a TDX machine, and which workload it was. This page shows the check for a BLS key of the secure-signer, with `cast` from Foundry.
 
-The commands below were run on 8 Dec 2026 against the local emulator chain of [Run it locally](run-locally) (step 7). On a real TDX machine you run the same calls against the public chain where the session is registered (Hoodi in our tests).
+The commands below were run on 8 Dec 2026 against the local emulator chain of [Run it locally]({{ site.baseurl }}/run-locally/) (step 7). On a real TDX machine you run the same calls against the public chain where the session is registered (Hoodi in our tests).
 {: .note }
 
 ## What the evidence means
@@ -36,7 +36,7 @@ The portal does not sign the public key bytes directly. It signs this digest:
 digest = keccak256("ATAKIT_SESSION_SIGN_V1" || message)
 ```
 
-For the secure-signer, `message` is the public key: the 48 bytes of the BLS key, or the 33 bytes of the compressed ETH key. For the guardian and the validator, `message` is a longer payload; see [the programs](programs).
+For the secure-signer, `message` is the public key: the 48 bytes of the BLS key, or the 33 bytes of the compressed ETH key. For the guardian and the validator, `message` is a longer payload; see [the programs]({{ site.baseurl }}/programs/).
 
 ## 1. Compute the digest
 
@@ -76,9 +76,9 @@ cast call "$registry" \
 
 The first call should give `true`. In the second answer, the fifth value is the workload id. Compare it with the id of the workload you expect, for example the id that `atakit workload publish` printed for the published version, or `just emulator-status` on the emulator.
 
-The guardian does both checks (the signature and the workload id) for the validator's key payload when it takes custody of a key share. See [The programs](programs).
+The guardian does both checks (the signature and the workload id) for the validator's key payload when it takes custody of a key share. See [The programs]({{ site.baseurl }}/programs/).
 
 ## What this check does not prove
 
-- It does not prove that the workload's code is the code you read. For that, build the workload yourself and compare its measurement with the published one (see [Run it on a TDX machine](run-on-tdx)).
+- It does not prove that the workload's code is the code you read. For that, build the workload yourself and compare its measurement with the published one (see [Run it on a TDX machine]({{ site.baseurl }}/run-on-tdx/)).
 - On the emulator, the hardware evidence is made up. Only a session registered on a public chain by a real TDX machine says that real hardware ran the workload.

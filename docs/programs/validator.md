@@ -11,7 +11,7 @@ The validator program makes a new BLS validator key inside the TDX machine and s
 
 **Who runs it:** a node operator in the Puffer protocol who wants the validator key made inside a TDX machine. In the Puffer tools this is optional: without a validator machine, the key is made on the operator's computer.
 
-**Where it was tested:** on the local emulator on 8 Dec 2026 ([Run it locally](../run-locally), steps 8 and 9). It has not run on a real TDX machine yet.
+**Where it was tested:** on the local emulator on 8 Dec 2026 ([Run it locally]({{ site.baseurl }}/run-locally/), steps 8 and 9). It has not run on a real TDX machine yet.
 
 ## What it does
 
@@ -29,4 +29,4 @@ For `POST /bls/v1/keygen`, the portal does not sign the public key alone. It sig
 
 ## The answer goes to the guardians
 
-The answer of `POST /bls/v1/keygen` is what each guardian gets in `POST /guardian/v1/validate-custody` (field `keygenPayload`). See [guardian](guardian).
+The answer of `POST /bls/v1/keygen` is what each guardian gets in `POST /guardian/v1/validate-custody` (field `keygenPayload`). See [guardian]({{ site.baseurl }}/programs/guardian/).

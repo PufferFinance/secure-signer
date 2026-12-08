@@ -10,7 +10,7 @@ This page starts all three programs on your own computer and calls each of them 
 
 The emulator is part of the Automata `atakit` tool. It copies the Hoodi test network into a local test chain, registers your programs there, and gives each program a portal socket (a local file that the program talks to) that signs like the real Automata portal. No transaction goes to Hoodi or to any other public network.
 
-**What the emulator does not prove.** The emulator makes up the hardware evidence. A run on it shows that the programs and their checks work. It does not show that real TDX hardware runs the code, and it does not test the encrypted data disk. For that you need a real TDX machine (see [Run it on a TDX machine](run-on-tdx)).
+**What the emulator does not prove.** The emulator makes up the hardware evidence. A run on it shows that the programs and their checks work. It does not show that real TDX hardware runs the code, and it does not test the encrypted data disk. For that you need a real TDX machine (see [Run it on a TDX machine]({{ site.baseurl }}/run-on-tdx/)).
 
 All steps on this page were followed from start to end on 8 Dec 2026, on macOS on an Apple chip.
 {: .note }

@@ -11,13 +11,13 @@ The secure-signer is a remote signer for one or more Ethereum validators. It mak
 
 **Who runs it:** a node operator, next to their consensus client.
 
-**Where it was tested:** on the local emulator on 8 Dec 2026 ([Run it locally](../run-locally), step 7). It has not run on a real TDX machine yet.
+**Where it was tested:** on the local emulator on 8 Dec 2026 ([Run it locally]({{ site.baseurl }}/run-locally/), step 7). It has not run on a real TDX machine yet.
 
 ## What it does
 
 | Route | What it does |
 | --- | --- |
-| `POST /eth/v1/keygen/bls` | Makes a BLS key and its slashing protection file. Returns the public key and the [attestation evidence](../check-attestation) over the 48-byte public key. HTTP 201. |
+| `POST /eth/v1/keygen/bls` | Makes a BLS key and its slashing protection file. Returns the public key and the [attestation evidence]({{ site.baseurl }}/check-attestation/) over the 48-byte public key. HTTP 201. |
 | `GET /eth/v1/keystores` | Lists the BLS public keys it holds. |
 | `POST /eth/v1/keygen/secp256k1` | Makes an ETH (secp256k1) key. Returns the uncompressed public key (65 bytes) and the evidence over the compressed key (33 bytes). HTTP 201. |
 | `GET /eth/v1/keygen/secp256k1` | Lists the ETH public keys it holds, in compressed form (33 bytes). |
@@ -34,4 +34,4 @@ Only the attestation and `BLOCK_V2` sign requests were tested (on the emulator).
 
 ## Keys you already have
 
-The old pages of the SGX version described a keystore import. The server has no import route, in this version and in the last SGX code: it signs only with keys that it made itself. If you move from the SGX version, see [Moving from the SGX version](../moving-from-sgx).
+The old pages of the SGX version described a keystore import. The server has no import route, in this version and in the last SGX code: it signs only with keys that it made itself. If you move from the SGX version, see [Moving from the SGX version]({{ site.baseurl }}/moving-from-sgx/).

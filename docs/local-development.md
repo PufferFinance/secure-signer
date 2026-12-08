@@ -8,7 +8,7 @@ Commands use Bash on macOS or Linux.
 Follow sections 1–6 for local development. The demo contract deployment, allowlist
 setup, and contract signature check are optional; application keygen/custody tests
 do not require them. Sections 7–9 cover public Hoodi and
-GCP deployment. The [GuardianModule appendix](#allow-a-guardian-workload-in-guardianmodule)
+GCP deployment. The [GuardianModule appendix]({{ site.baseurl }}/#allow-a-guardian-workload-in-guardianmodule)
 is optional and requires an existing compatible Puffer contract deployment.
 
 The examples use Hoodi, not Ethereum mainnet. A local fork has Hoodi's chain ID
@@ -16,18 +16,18 @@ but is still a different chain: always check the **RPC URL**, not only the chain
 
 ## Contents
 
-1. [Install tools and repositories](#1-install-the-tools-and-download-the-repositories)
-2. [Create and configure keys](#2-create-and-configure-keys)
-3. [Start Anvil A](#3-start-the-development-chain-anvil-a)
-4. [Deploy a local verification contract (optional)](#4-deploy-a-small-verification-contract-to-anvil-a-optional)
-5. [Start Emulator](#5-start-emulator-anvil-b)
-6. [Run, debug, and verify](#6-run-and-debug-the-applications)
-7. [Publish a workload on Hoodi](#7-publish-the-workload-on-public-hoodi)
-8. [Deploy the contract on Hoodi (optional)](#8-deploy-the-contract-to-public-hoodi-with-a-cast-wallet-optional)
-9. [Deploy a GCP CVM](#9-deploy-the-workload-to-a-gcp-confidential-vm)
-10. [Stop and troubleshoot](#10-stop-resume-and-troubleshoot)
+1. [Install tools and repositories]({{ site.baseurl }}/#1-install-the-tools-and-download-the-repositories)
+2. [Create and configure keys]({{ site.baseurl }}/#2-create-and-configure-keys)
+3. [Start Anvil A]({{ site.baseurl }}/#3-start-the-development-chain-anvil-a)
+4. [Deploy a local verification contract (optional)]({{ site.baseurl }}/#4-deploy-a-small-verification-contract-to-anvil-a-optional)
+5. [Start Emulator]({{ site.baseurl }}/#5-start-emulator-anvil-b)
+6. [Run, debug, and verify]({{ site.baseurl }}/#6-run-and-debug-the-applications)
+7. [Publish a workload on Hoodi]({{ site.baseurl }}/#7-publish-the-workload-on-public-hoodi)
+8. [Deploy the contract on Hoodi (optional)]({{ site.baseurl }}/#8-deploy-the-contract-to-public-hoodi-with-a-cast-wallet-optional)
+9. [Deploy a GCP CVM]({{ site.baseurl }}/#9-deploy-the-workload-to-a-gcp-confidential-vm)
+10. [Stop and troubleshoot]({{ site.baseurl }}/#10-stop-resume-and-troubleshoot)
 
-Optional: [Configure a GuardianModule allowlist](#allow-a-guardian-workload-in-guardianmodule).
+Optional: [Configure a GuardianModule allowlist]({{ site.baseurl }}/#allow-a-guardian-workload-in-guardianmodule).
 
 ## 1. Install the tools and download the repositories
 
@@ -266,7 +266,7 @@ session-owner policy and replay protection. This example is not GuardianModule.
 
 Full Puffer deployment is a separate workflow requiring contracts and deployment
 scripts that support the current SessionRegistry. The optional
-[GuardianModule appendix](#allow-a-guardian-workload-in-guardianmodule) explains
+[GuardianModule appendix]({{ site.baseurl }}/#allow-a-guardian-workload-in-guardianmodule) explains
 allowlist configuration for an existing compatible deployment.
 
 In terminal 2, create an isolated Foundry project under the ignored runtime folder:
@@ -414,7 +414,7 @@ after changing its owner configuration.
 The emulator registers a missing workload on B before registering its session.
 It reuses an existing ID if registered metadata is compatible; conflicting
 metadata requires a new version. Business-contract allowlists remain enforced.
-For GuardianModule, follow the optional [allowlist setup](#allow-a-guardian-workload-in-guardianmodule)
+For GuardianModule, follow the optional [allowlist setup]({{ site.baseurl }}/#allow-a-guardian-workload-in-guardianmodule)
 after startup. Configure the demo contract's allowlist using the steps below.
 
 Emulator simulates hardware evidence and can satisfy an existing workload's PCR
@@ -491,7 +491,7 @@ VALIDATOR_PORT=9002 just run validator # or: just compose validator up --build
 
 Choose either native or Compose for each service, not both on the same port.
 Compose uses the TOML port mappings, so it does not need the native
-`VALIDATOR_PORT` override. See [Compose](#compose-is-optional) for setup and current
+`VALIDATOR_PORT` override. See [Compose]({{ site.baseurl }}/#compose-is-optional) for setup and current
 network limitations.
 
 `just run guardian` and `just run validator` select their corresponding emulator

@@ -185,7 +185,7 @@ paths:
         '400':
           description: |
             Plain text. A request with type `DEPOSIT` gets "Signing deposit
-            message not allowed". A key that is not valid hex gets "Bad bls_pk_hex".
+            message not allowed". A key that is not a 48-byte hex value gets "Bad bls_pk_hex".
         '412':
           description: |
             Plain text: "Signing operation failed due to slashing protection rules".

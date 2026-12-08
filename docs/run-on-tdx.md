@@ -18,7 +18,7 @@ This page is not a full guide yet. Step-by-step instructions for an outside oper
 ## What you need
 
 - A cloud project with Intel TDX machines. The workload files target Google Cloud `c3-standard-4` with the base image `automata-linux:v0.3.1-debug`.
-- `atakit` 0.6.0 and Docker (see [Run it locally](run-locally), step 1).
+- `atakit` 0.6.0 and Docker (see [Run it locally]({{ site.baseurl }}/run-locally/), step 1).
 - A publisher key with gas on the target chain, to publish the workload in the WorkloadRegistry. The workload id is made from this key, the workload name and the version.
 - A session owner key with gas, to register the session of the machine in the SessionRegistry.
 - Any contract that checks your keys must allow your workload id. For the guardian this is the guardian contract of the Puffer protocol.
@@ -56,4 +56,4 @@ These two steps were run for the guardian only, with Puffer's setup. They are no
 - The data disk is encrypted and opens only for the same platform, base image and workload. A new workload version cannot read the old disk without a recovery plan.
 - Do not use the disk option `overwrite` on a disk that holds validator keys or slashing protection files.
 
-After the deploy, check the attestation of a new key as in [Check an attestation](check-attestation), with the RPC of the public chain.
+After the deploy, check the attestation of a new key as in [Check an attestation]({{ site.baseurl }}/check-attestation/), with the RPC of the public chain.

@@ -26,7 +26,7 @@ Each program runs as an Automata `atakit` workload in an Intel TDX confidential 
 2. The program makes the key inside the machine and saves the secret key on the encrypted data disk, under `/data/keys/`.
 3. The program asks the portal to sign a message. For the secure-signer the message is the public key. The portal signs `keccak256("ATAKIT_SESSION_SIGN_V1" || message)` with the session key.
 4. The program returns the public key and the evidence: the session id, the signature, the session public key and the owner public key.
-5. The caller calls the SessionRegistry: is the signature right, and does the session belong to the workload id the caller trusts? See [Check an attestation](check-attestation).
+5. The caller calls the SessionRegistry: is the signature right, and does the session belong to the workload id the caller trusts? See [Check an attestation]({{ site.baseurl }}/check-attestation/).
 
 ## How slashing protection works
 
@@ -47,4 +47,4 @@ This protects one signer per key. If the same key signs somewhere else too, the 
 
 ## What the emulator changes
 
-The emulator runs the same programs and the same workload files on your computer. It uses local test chains, makes up the hardware evidence, and keeps the data disk as a plain folder. So it tests the programs and their checks, not the hardware. See [Run it locally](run-locally).
+The emulator runs the same programs and the same workload files on your computer. It uses local test chains, makes up the hardware evidence, and keeps the data disk as a plain folder. So it tests the programs and their checks, not the hardware. See [Run it locally]({{ site.baseurl }}/run-locally/).

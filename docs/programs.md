@@ -11,9 +11,9 @@ The repository builds three server programs from one Rust package (`puffersecure
 
 | Program | Workload file | Port inside the workload | Port setting | Default port when started by hand |
 | --- | --- | --- | --- | --- |
-| [secure-signer](programs/secure-signer) | `container/secure-signer/atakit-workload.toml` | 9001 (host 9003) | `SECURE_SIGNER_PORT` | 9001 |
-| [validator](programs/validator) | `container/validator/atakit-workload.toml` | 9001 (host 9002) | `VALIDATOR_PORT` | 3031 |
-| [guardian](programs/guardian) | `container/guardian/atakit-workload.toml` | 9001 (host 9001) | `GUARDIAN_PORT` | 3031 |
+| [secure-signer]({{ site.baseurl }}/programs/secure-signer/) | `container/secure-signer/atakit-workload.toml` | 9001 (host 9003) | `SECURE_SIGNER_PORT` | 9001 |
+| [validator]({{ site.baseurl }}/programs/validator/) | `container/validator/atakit-workload.toml` | 9001 (host 9002) | `VALIDATOR_PORT` | 3031 |
+| [guardian]({{ site.baseurl }}/programs/guardian/) | `container/guardian/atakit-workload.toml` | 9001 (host 9001) | `GUARDIAN_PORT` | 3031 |
 
 Common rules for all three:
 
@@ -23,8 +23,8 @@ Common rules for all three:
 - **Errors.** Error answers are plain text, not JSON.
 - **Health.** `GET /upcheck` answers HTTP 200 with an empty body.
 
-All routes, with their request and answer formats, are in the [API reference](api).
+All routes, with their request and answer formats, are in the [API reference]({{ site.baseurl }}/api.html).
 
 ## The command line client
 
-The repository also has the code of a command line client (`src/cli`), from the SGX version. It was not moved to TDX: it still checks an SGX `MRENCLAVE` value, and it does not build. Use the HTTP API instead. See [The older SGX version](sgx-version).
+The repository also has the code of a command line client (`src/cli`), from the SGX version. It was not moved to TDX: it still checks an SGX `MRENCLAVE` value, and it does not build. Use the HTTP API instead. See [The older SGX version]({{ site.baseurl }}/sgx-version/).
