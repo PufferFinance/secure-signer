@@ -40,7 +40,7 @@ For the secure-signer, `message` is the public key: the 48 bytes of the BLS key,
 
 ## 1. Compute the digest
 
-Use the answer of `POST /eth/v1/keygen/bls`, saved as `bls-key.json`:
+Use the answer of `POST /eth/v1/keygen/bls`. Step 7 of [Run it locally]({{ site.baseurl }}/run-locally/) saved it as `$tmp/bls-key.json`. Run the commands below in that folder, in the same terminal (`cd "$tmp"`), or put the full path in place of `bls-key.json`.
 
 ```bash
 pk=$(jq -r .pk_hex bls-key.json)

@@ -124,8 +124,9 @@ paths:
       summary: Sign a deposit
       description: |
         Signs the deposit message for one of the program's own BLS keys and
-        returns the deposit data, in the form that the Ethereum staking launchpad
-        reads.
+        returns six fields: `pubkey`, `withdrawal_credentials`, `amount`,
+        `signature`, `deposit_message_root` and `deposit_data_root`. The hex
+        values have no `0x`, and `amount` is a number in gwei.
       operationId: secureSignerDeposit
       requestBody:
         required: true

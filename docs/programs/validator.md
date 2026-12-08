@@ -25,7 +25,12 @@ The validator program makes a new BLS validator key inside the TDX machine and s
 
 ## What the portal signs
 
-For `POST /bls/v1/keygen`, the portal does not sign the public key alone. It signs a 64-byte payload: the keccak256 hash of the public key set, the public key, the deposit signature, the deposit data root, each encrypted key share with its public key share and its guardian key, and the threshold, followed by 32 zero bytes. The guardian builds the same payload again from the answer when it checks it.
+For `POST /bls/v1/keygen`, the portal does not sign the public key alone. It signs a 64-byte payload:
+
+- 32 bytes: the keccak256 hash of the public key set, the public key, the deposit signature, the deposit data root, each encrypted key share with its public key share and its guardian key, and the threshold;
+- then 32 zero bytes.
+
+The guardian builds the same payload again from the answer when it checks it.
 
 ## The answer goes to the guardians
 

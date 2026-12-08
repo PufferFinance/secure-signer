@@ -32,6 +32,8 @@ Point the consensus client's Web3Signer setting at `http://<host>:<port>` and gi
 Only the attestation and `BLOCK_V2` sign requests were tested (on the emulator). The connection with a real consensus client was not tested for this version.
 {: .warning }
 
+The secure-signer does not check who calls it. Let only your consensus client and your own systems reach its port.
+
 ## Keys you already have
 
 The old pages of the SGX version described a keystore import. The server has no import route, in this version and in the last SGX code: it signs only with keys that it made itself. If you move from the SGX version, see [Moving from the SGX version]({{ site.baseurl }}/moving-from-sgx/).

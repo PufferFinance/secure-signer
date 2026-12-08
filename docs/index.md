@@ -8,8 +8,6 @@ permalink: /
 
 # Secure-Signer
 
-{: .fs-6 }
-
 Secure-Signer keeps Ethereum validator keys inside an Intel TDX confidential machine. It signs for your consensus client through the Web3Signer API, and it refuses to sign a block or an attestation that could get the validator slashed.
 {: .fs-6 .fw-300 }
 
@@ -46,6 +44,7 @@ The command line client of the SGX version was not moved to TDX. See [The older 
 ## Where to start
 
 - To try it on your computer: [Run it locally]({{ site.baseurl }}/run-locally/).
+- To run it on your own TDX machine: [Run it on a TDX machine]({{ site.baseurl }}/run-on-tdx/). This is not a full guide yet; the page says what was run.
 - If you ran the SGX version: [Moving from the SGX version]({{ site.baseurl }}/moving-from-sgx/).
 - To call it from your code: [API reference]({{ site.baseurl }}/api.html) and [Check an attestation]({{ site.baseurl }}/check-attestation/).
 

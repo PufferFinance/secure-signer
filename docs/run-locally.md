@@ -12,7 +12,7 @@ The emulator is part of the Automata `atakit` tool. It copies the Hoodi test net
 
 **What the emulator does not prove.** The emulator makes up the hardware evidence. A run on it shows that the programs and their checks work. It does not show that real TDX hardware runs the code, and it does not test the encrypted data disk. For that you need a real TDX machine (see [Run it on a TDX machine]({{ site.baseurl }}/run-on-tdx/)).
 
-All steps on this page were followed from start to end on 8 Dec 2026, on macOS on an Apple chip.
+Steps 2 to 11 were run on 8 Dec 2026 on macOS on an Apple chip, with the TDX code before it was merged and on other local ports. Step 1 was run earlier with atakit 0.6.0.
 {: .note }
 
 ## Before you start
@@ -23,7 +23,7 @@ You need these tools. The versions are the ones used for the test run.
 | --- | --- | --- |
 | Rust | 1.91 | The repository pins this version, so `rustup` picks it for you. |
 | Git, jq, just, curl, xxd | any recent | `just` runs the short commands in the repository's `justfile`. |
-| Foundry (`anvil`, `cast`) | 1.10.1 | Older versions can fail at step 9. Foundry 1.3.6 failed there with "Transaction gas limit is greater than the block gas limit". Update with `foundryup`. |
+| Foundry (`anvil`, `cast`) | 1.10.1 | Update with `foundryup`. Older versions were not tested with these steps. |
 | atakit | 0.6.0 | Install it in step 1. |
 
 Use a short folder for the repository, for example `~/ss`. The emulator makes socket files inside the repository folder, and macOS refuses a socket path longer than about 100 characters. A long folder name fails in step 5 with "path must be shorter than SUN_LEN".
@@ -38,7 +38,7 @@ cargo +1.91 install --locked --path crates/atakit-cli --force
 atakit --version
 ```
 
-You should see: `atakit 0.6.0`. atakit needs Rust 1.91; with an older default Rust the install stops with "requires rustc 1.91". The build takes about 7 minutes. The test run used commit `663c4db` of that branch.
+You should see: `atakit 0.6.0`. The test run used commit `663c4db` of that branch, built with Rust 1.91.
 
 ## 2. Get the code
 
@@ -107,7 +107,7 @@ relay_key = "gas"
 [cloud.providers.gcp]
 platform = "gcp"
 project = "YOUR_GCP_PROJECT_ID"
-region = "asia-southeast1-b"
+region = "YOUR_GCP_REGION"
 
 [cloud.defaults]
 chain = "hoodi"
@@ -176,6 +176,8 @@ done
 You should see `HTTP 200` three times.
 
 ## 7. Use the secure-signer
+
+Run steps 7 to 10 one after the other in terminal 2. They reuse the shell variables `tmp`, `bls_pk` and `fork_info` that step 7 sets.
 
 Make a BLS key. The answer holds the public key and the attestation evidence (the session id, the portal signature over the key, and the two public keys of the session).
 
@@ -320,6 +322,5 @@ This removes the local chain and the sessions, and keeps the program data. To al
 | What you see | What to do |
 | --- | --- |
 | `path must be shorter than SUN_LEN` at step 5 | Move the repository to a shorter folder, run `just emulator-down`, and start step 5 again. |
-| `Transaction gas limit is greater than the block gas limit` at step 9 | Update Foundry (`foundryup`), then stop everything and start again from step 5. |
 | `missing field chainId` (HTTP 422) at step 9 | The custody request needs `chainId` and `guardianModuleAddress`. |
 | `web3_clientVersion: RPC connection failed` at step 5 | Start `just dev-anvil` first and keep it running. |

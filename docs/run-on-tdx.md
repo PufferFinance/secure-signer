@@ -33,9 +33,9 @@ atakit workload build -d . --file container/secure-signer/atakit-workload.toml -
 atakit workload info build/workloads/secure-signer-v0.2.1.atawl
 ```
 
-You should see `Done. build/workloads/secure-signer-v0.2.1.atawl`, and in the info: the base image `automata-linux:v0.3.1-debug`, the port `9003:9001/tcp`, the encrypted disk `secure-signer-data:10GB`, and a `Measurement` part with the manifest SHA-256 and the `PCR23` value. Use the file of the `validator` or the `guardian` in the same way.
+The build writes `build/workloads/secure-signer-v0.2.1.atawl`. In the info you should see: the base image `automata-linux:v0.3.1-debug`, the port `9003:9001/tcp`, the encrypted disk `secure-signer-data:10GB`, and a `Measurement` part with the manifest SHA-256 and the `PCR23` value. Use the file of the `validator` or the `guardian` in the same way.
 
-**Check the architecture before you publish.** The TDX machines are x86 (`linux/amd64`). On a Mac with an Apple chip, this build made an `arm64` image, which does not run there. Check the image that the build made:
+**Check the architecture before you publish.** The TDX machines are x86 (`linux/amd64`). On a Mac with an Apple chip, this build made an `arm64` image (we read this from the image settings inside the archive), which does not run there. Check the image that the build made:
 
 {% raw %}
 ```bash
@@ -43,7 +43,7 @@ docker image inspect secure-signer:v0.2.1 --format '{{.Architecture}}'
 ```
 {% endraw %}
 
-For a real machine you must see `amd64`. A build on an x86-64 Linux computer gives that. On other computers, see the Buildx `--platform` notes in `container/README.md`; that way was not tested for this page.
+For a real machine you must see `amd64`. This `docker image inspect` check was not run for this page. A build on an x86-64 Linux computer should give `amd64`; this was not tested either. On other computers, see the Buildx `--platform` notes in `container/README.md`; that way was not tested for this page.
 
 The build copies the Rust code into the image, so any change in `src/`, `Cargo.toml` or `Cargo.lock` gives a new measurement. A new measurement needs a new, unused workload version before you publish it.
 

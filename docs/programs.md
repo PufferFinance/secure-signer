@@ -9,11 +9,11 @@ has_children: true
 
 The repository builds three server programs from one Rust package (`puffersecuresigner`). Each one is a separate workload with its own data disk and its own session.
 
-| Program | Workload file | Port inside the workload | Port setting | Default port when started by hand |
-| --- | --- | --- | --- | --- |
-| [secure-signer]({{ site.baseurl }}/programs/secure-signer/) | `container/secure-signer/atakit-workload.toml` | 9001 (host 9003) | `SECURE_SIGNER_PORT` | 9001 |
-| [validator]({{ site.baseurl }}/programs/validator/) | `container/validator/atakit-workload.toml` | 9001 (host 9002) | `VALIDATOR_PORT` | 3031 |
-| [guardian]({{ site.baseurl }}/programs/guardian/) | `container/guardian/atakit-workload.toml` | 9001 (host 9001) | `GUARDIAN_PORT` | 3031 |
+| Program | Workload file | Port inside the workload | Port on the machine (set in the workload file) | Port setting | Default port when started by hand |
+| --- | --- | --- | --- | --- | --- |
+| [secure-signer]({{ site.baseurl }}/programs/secure-signer/) | `container/secure-signer/atakit-workload.toml` | 9001 | 9003 | `SECURE_SIGNER_PORT` | 9001 |
+| [validator]({{ site.baseurl }}/programs/validator/) | `container/validator/atakit-workload.toml` | 9001 | 9002 | `VALIDATOR_PORT` | 3031 |
+| [guardian]({{ site.baseurl }}/programs/guardian/) | `container/guardian/atakit-workload.toml` | 9001 | 9001 | `GUARDIAN_PORT` | 3031 |
 
 Common rules for all three:
 
