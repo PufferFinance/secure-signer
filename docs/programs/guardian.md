@@ -11,8 +11,6 @@ The guardian program holds a guardian's keys for the Puffer protocol. It makes t
 
 **Who runs it:** a Puffer guardian.
 
-**Where it was tested:** on the local emulator on 8 Dec 2026 ([Run it locally]({{ site.baseurl }}/run-locally/), steps 8 to 10), and on a GCP TDX machine for the Puffer protocol on the Hoodi test network (see [Home]({{ site.baseurl }}/)).
-
 ## What it does
 
 | Route | What it does |

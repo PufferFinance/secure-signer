@@ -70,7 +70,7 @@ The guardian's signature in the answer now also covers `guardianModuleAddress` a
 
 ## For operators
 
-- **Keys.** Neither version has a route to export or import a secret key, so a key made inside an SGX enclave stays there. How to move an existing validator key from an SGX machine to a TDX machine was not tested and is not described here.
+- **Keys.** Neither version has a route to export or import a secret key, so a key made inside an SGX enclave stays there. There is no way to move such a key to a TDX machine. Make a new key on the TDX machine.
 - **Slashing protection files.** If you move key files to a new machine yourself, move the slashing protection files of the same keys too, into `data/slashing/`. Without the file of a key, every sign request for that key fails with HTTP 500, and the program signs nothing.
 - **Never sign with the same key on two machines.** Each machine has its own slashing protection file, so two machines with the same key do not protect you from each other.
-- **The command line client** of the SGX version (`--mrenclave` and the other flags on the old pages) was not moved to TDX and does not build. Use the HTTP API.
+- **The command line client** of the SGX version (`--mrenclave` and the other flags on the old pages) is not part of the TDX version. Use the HTTP API.

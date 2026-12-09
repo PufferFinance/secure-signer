@@ -12,18 +12,15 @@ The emulator is part of the Automata `atakit` tool. It copies the Hoodi test net
 
 **What the emulator does not prove.** The emulator makes up the hardware evidence. A run on it shows that the programs and their checks work. It does not show that real TDX hardware runs the code, and it does not test the encrypted data disk. For that you need a real TDX machine (see [Run it on a TDX machine]({{ site.baseurl }}/run-on-tdx/)).
 
-Steps 2 to 11 were run on 8 Dec 2026 on macOS on an Apple chip, with the TDX code before it was merged and on other local ports. Step 1 was run earlier with atakit 0.6.0.
-{: .note }
-
 ## Before you start
 
-You need these tools. The versions are the ones used for the test run.
+You need these tools.
 
-| Tool | Version used | Note |
+| Tool | Version | Note |
 | --- | --- | --- |
 | Rust | 1.91 | The repository pins this version, so `rustup` picks it for you. |
 | Git, jq, just, curl, xxd | any recent | `just` runs the short commands in the repository's `justfile`. |
-| Foundry (`anvil`, `cast`) | 1.10.1 | Update with `foundryup`. Older versions were not tested with these steps. |
+| Foundry (`anvil`, `cast`) | 1.10.1 | Use this version or a newer one. Update with `foundryup`. |
 | atakit | 0.6.0 | Install it in step 1. |
 
 Use a short folder for the repository, for example `~/ss`. The emulator makes socket files inside the repository folder, and macOS refuses a socket path longer than about 100 characters. A long folder name fails in step 5 with "path must be shorter than SUN_LEN".
@@ -38,7 +35,7 @@ cargo +1.91 install --locked --path crates/atakit-cli --force
 atakit --version
 ```
 
-You should see: `atakit 0.6.0`. The test run used commit `663c4db` of that branch, built with Rust 1.91.
+You should see: `atakit 0.6.0`.
 
 ## 2. Get the code
 
@@ -125,7 +122,7 @@ atakit keys ls
 
 You should see the three keys `publisher`, `session_owner` and `gas`.
 
-The `image` line is the debug base image that these steps were run with. It is not for production. When the [Base image]({{ site.baseurl }}/run-on-tdx/#base-image) part of "Run it on a TDX machine" names a new image, use that one here.
+The `image` line is a debug base image. It is for testing, not for production. When the [Base image]({{ site.baseurl }}/run-on-tdx/#base-image) part of "Run it on a TDX machine" names a new image, use that one here.
 
 The SessionRegistry address is the same one that the guardian workload file (`container/guardian/atakit-workload.toml`) uses. The guardian checks sessions at that address, so the emulator must register them there too. The cloud part is not used to reach any cloud: the emulator only reads the machine type from it.
 

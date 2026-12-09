@@ -12,7 +12,7 @@ Each program runs as an Automata `atakit` workload in an Intel TDX confidential 
 
 | Part | What it is |
 | --- | --- |
-| TDX machine | A confidential virtual machine on Intel TDX hardware. We use Google Cloud `c3-standard-4` machines with an Automata Linux base image. Which image, and why it will change: see [Base image]({{ site.baseurl }}/run-on-tdx/#base-image). |
+| TDX machine | A confidential virtual machine on Intel TDX hardware. The workload files target Google Cloud `c3-standard-4` machines with an Automata Linux base image, see [Base image]({{ site.baseurl }}/run-on-tdx/#base-image). |
 | Workload | One program packed as a container with its settings. The files are in `container/<program>/atakit-workload.toml`. Building a workload gives an archive (`.atawl`) and a measurement of it. |
 | Workload id | The id of a published workload. It is made from the publisher key, the workload name and the version. It takes the place of the SGX `MRENCLAVE` value. |
 | Automata portal | A service inside the TDX machine. The programs talk to it through the socket `/run/atakit-portal.sock`. It holds the session key and signs data for the program. |
@@ -47,4 +47,4 @@ This protects one signer per key. If the same key signs somewhere else too, the 
 
 ## What the emulator changes
 
-The emulator runs the same programs and the same workload files on your computer. It uses local test chains, makes up the hardware evidence, and keeps the data disk as a plain folder. So it tests the programs and their checks, not the hardware. See [Run it locally]({{ site.baseurl }}/run-locally/).
+The emulator runs the same programs and the same workload files on your computer. It uses local test chains, makes up the hardware evidence, and keeps the data disk as a plain folder. So it shows that the programs and their checks work, but it is not a proof that real hardware ran them. See [Run it locally]({{ site.baseurl }}/run-locally/).

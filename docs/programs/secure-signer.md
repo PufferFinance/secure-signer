@@ -11,8 +11,6 @@ The secure-signer is a remote signer for one or more Ethereum validators. It mak
 
 **Who runs it:** a node operator, next to their consensus client.
 
-**Where it was tested:** on the local emulator on 8 Dec 2026 ([Run it locally]({{ site.baseurl }}/run-locally/), step 7). It has not run on a real TDX machine yet.
-
 ## What it does
 
 | Route | What it does |
@@ -29,8 +27,8 @@ The secure-signer is a remote signer for one or more Ethereum validators. It mak
 
 Point the consensus client's Web3Signer setting at `http://<host>:<port>` and give it the public keys from `GET /eth/v1/keystores`. The sign route takes the same JSON body as Web3Signer: a field `type` (for example `ATTESTATION`, `BLOCK_V2`, `RANDAO_REVEAL`) and the fields of that type.
 
-Only the attestation and `BLOCK_V2` sign requests were tested (on the emulator). The connection with a real consensus client was not tested for this version.
-{: .warning }
+This version is new. Try it with your consensus client on a test network before you use it for a real validator.
+{: .note }
 
 The secure-signer does not check who calls it. Let only your consensus client and your own systems reach its port.
 

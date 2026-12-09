@@ -21,9 +21,9 @@ The old container images on Docker Hub (`pufferfinance/secure_signer`, `pufferfi
 
 ## The command line client
 
-The old pages describe a command line client that checks an SGX `MRENCLAVE` value, imports keystores, and writes deposit data. This client was not moved to TDX:
+The old pages describe a command line client that checks an SGX `MRENCLAVE` value, imports keystores, and writes deposit data. This client is not part of the TDX version:
 
-- Its code is still in the repository (`src/cli`), but it does not build, in the TDX version and also in the last SGX code.
+- Its code is still in the repository (`src/cli`), but no program is built from it.
 - It checks an SGX `MRENCLAVE` value, which does not exist on TDX. A TDX key comes with session evidence instead (see [Check an attestation]({{ site.baseurl }}/check-attestation/)).
 - Its keystore import sends `POST /eth/v1/keystores`. The server has only `GET` on that route, in both versions, so it does not import keys.
 

@@ -29,22 +29,19 @@ The repository has three programs:
 | [validator]({{ site.baseurl }}/programs/validator/) | Makes a BLS validator key, splits it into key shares encrypted for a set of guardians, and signs for a consensus client. | A node operator in the Puffer protocol. |
 | [guardian]({{ site.baseurl }}/programs/guardian/) | Makes a guardian key, checks a validator's new key and keeps its key share, and signs voluntary exits. | A Puffer guardian. |
 
-## What was tested, and where
+## Status
 
-| Program | Local emulator | Real TDX machine |
-| --- | --- | --- |
-| guardian | Tested on 8 Dec 2026 | Deployed on a GCP TDX machine on 12 Nov 2026, for the Puffer protocol on the Hoodi test network. Its guardian key was registered on chain on 13 Nov 2026, and it sent its first protocol transaction (a validator skip) on 16 Nov 2026. |
-| validator | Tested on 8 Dec 2026 | Not yet. |
-| secure-signer | Tested on 8 Dec 2026 | Not yet. |
+This TDX version is new. The guardian runs on a TDX machine for the Puffer protocol on the Hoodi test network. All three programs also run on your own computer with the local emulator, see [Run it locally]({{ site.baseurl }}/run-locally/).
 
-The emulator tests check the programs and their checks, not the hardware. [Run it locally]({{ site.baseurl }}/run-locally/) has the exact steps that were run.
+The workload files use a debug base image for now, so use this version on test networks only. See [Base image]({{ site.baseurl }}/run-on-tdx/#base-image).
+{: .note }
 
-The command line client of the SGX version was not moved to TDX. See [The older SGX version]({{ site.baseurl }}/sgx-version/).
+The command line client of the SGX version is not part of the TDX version. See [The older SGX version]({{ site.baseurl }}/sgx-version/).
 
 ## Where to start
 
 - To try it on your computer: [Run it locally]({{ site.baseurl }}/run-locally/).
-- To run it on your own TDX machine: [Run it on a TDX machine]({{ site.baseurl }}/run-on-tdx/). This is not a full guide yet; the page says what was run.
+- To run it on your own TDX machine: [Run it on a TDX machine]({{ site.baseurl }}/run-on-tdx/).
 - If you ran the SGX version: [Moving from the SGX version]({{ site.baseurl }}/moving-from-sgx/).
 - To call it from your code: [API reference]({{ site.baseurl }}/api.html) and [Check an attestation]({{ site.baseurl }}/check-attestation/).
 

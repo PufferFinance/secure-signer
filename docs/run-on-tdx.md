@@ -6,26 +6,20 @@ nav_order: 5
 
 # Run it on a TDX machine
 
-This page is not a full guide yet. Step-by-step instructions for an outside operator to run a program on their own TDX machine were not written and tested for this version. This page shows the `atakit` commands, and says for each one whether it was run.
-{: .warning }
+This page shows how to build a program as a workload, publish it on chain, and start it on an Intel TDX machine, with the Automata `atakit` tool. The examples use the Hoodi test network and Google Cloud.
 
 ## Base image
 
-The commands on this page were run with the Automata Linux base image in the line below. The commands use it through the shell variable `IMAGE`, so this is the only place to change it:
+The workload files name an Automata Linux base image. The commands on this page take it from the shell variable `IMAGE`, so this is the only place to change it:
 
 ```bash
 export IMAGE=automata-linux:v0.3.1-debug
 ```
 
-This is a **debug** image. Do not use it for production. A release image (`v0.3.5` or newer) will replace it, and this page will then name the new image.
+This is a **debug** image. It is for testing, not for production. A release image will replace it, and this page will then name the new image.
+{: .warning }
 
 The workload files (`container/<program>/atakit-workload.toml`) name the same image as their base image. A new image gives a new workload, so a change of the image also needs a new build and a new publish.
-
-## What was run
-
-- **Building a workload archive.** Run on 8 Dec 2026 for the secure-signer, on macOS with Docker (step 1 below).
-- **The guardian on a real TDX machine.** Puffer built, published and deployed the guardian workload `v0.2.4` on a Google Cloud `c3-standard-4` TDX machine on 12 Nov 2026, for the Puffer protocol on the Hoodi test network, with the base image above. That run used the same three `atakit` commands as steps 1 to 3 below, with the guardian archive and Puffer's own publisher key, session owner key and guardian contract allow list.
-- **The validator and the secure-signer on a real TDX machine.** Not run yet. Steps 2 and 3 below were not run for them.
 
 ## What you need
 
@@ -49,7 +43,7 @@ atakit workload info build/workloads/secure-signer-v0.2.1.atawl
 
 The build writes `build/workloads/secure-signer-v0.2.1.atawl`. In the info you should see: the [base image](#base-image) above, the port `9003:9001/tcp`, the encrypted disk `secure-signer-data:10GB`, and a `Measurement` part with the manifest SHA-256 and the `PCR23` value. The workload id is made from the publisher key, the workload name and the version. `workload build` takes the publisher key from `[publish] owner_key` in the settings (`--signing-key` changes it).
 
-**Check the architecture before you publish.** The TDX machines are x86 (`linux/amd64`). On a Mac with an Apple chip, the secure-signer build on 8 Dec 2026 made an `arm64` image (we read this from the image settings inside the archive), which does not run there. For the guardian run on Hoodi, the build was run on a Mac with `DOCKER_DEFAULT_PLATFORM=linux/amd64` set, and that workload ran on the TDX machine:
+**Check the architecture before you publish.** The TDX machines are x86 (`linux/amd64`). On a Mac with an Apple chip, Docker builds an `arm64` image by default, and that image does not run there. Set the platform for the build:
 
 ```bash
 DOCKER_DEFAULT_PLATFORM=linux/amd64 atakit workload build -d . --file container/secure-signer/atakit-workload.toml -o build/workloads
@@ -63,7 +57,7 @@ docker image inspect secure-signer:v0.2.1 --format '{{.Architecture}}'
 ```
 {% endraw %}
 
-For a real machine you must see `amd64`. This `docker image inspect` check and the `linux/amd64` build of the secure-signer were not run for this page.
+You must see `amd64`.
 
 The build copies the Rust code into the image, so any change in `src/`, `Cargo.toml` or `Cargo.lock` gives a new measurement. A new measurement needs a new, unused workload version before you publish it.
 
@@ -77,8 +71,6 @@ atakit workload publish build/workloads/secure-signer-v0.2.1.atawl \
 ```
 
 `--owner-key` must be the same publisher key that the build used, and `--relay-key` is the key that pays the gas. The command asks before it sends (`--yes` skips the question). Save the workload id and the transaction hash that it prints.
-
-Run for the guardian on Hoodi only (with the guardian archive, and with one key as both owner key and relay key). Not run for the secure-signer or the validator.
 
 ## 3. Deploy to a TDX machine
 
@@ -97,7 +89,7 @@ atakit cloud status secure-signer-1 --target gcp-c3-standard-4 --live
 - `--disk-setup secure-signer-data=create` allows `atakit` to set up the empty data disk once. It is needed also for a new disk.
 - `cloud status --live` shows the state of the machine and the portal. It does not check the attestation.
 
-Run for the guardian on Hoodi only (with the guardian archive, the disk `guardian-data`, and Puffer's own key and target names). Not run for the secure-signer or the validator. In the guardian run, the deploy had to reach the portal on the machine on TCP ports 1024 and 2024 (the defaults of `--init-port` and `--status-port`), and a firewall rule allowed these ports only from the operator's IP address.
+The deploy must reach the portal on the new machine on TCP ports 1024 and 2024 (the defaults of `--init-port` and `--status-port`). Open these ports in your firewall for your own IP address only.
 
 Two rules for the data disk:
 

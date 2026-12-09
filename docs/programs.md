@@ -27,4 +27,4 @@ All routes, with their request and answer formats, are in the [API reference]({{
 
 ## The command line client
 
-The repository also has the code of a command line client (`src/cli`), from the SGX version. It was not moved to TDX: it still checks an SGX `MRENCLAVE` value, and it does not build. Use the HTTP API instead. See [The older SGX version]({{ site.baseurl }}/sgx-version/).
+The repository also has the code of a command line client (`src/cli`), from the SGX version. It is not part of the TDX version: it checks an SGX `MRENCLAVE` value, which does not exist on TDX. Use the HTTP API instead. See [The older SGX version]({{ site.baseurl }}/sgx-version/).

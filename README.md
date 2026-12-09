@@ -8,13 +8,13 @@ The first version ran in Intel SGX enclaves. This version runs in Intel TDX mach
 
 ## The three programs
 
-| Program | What it does | Tested |
+| Program | What it does | Who runs it |
 | --- | --- | --- |
-| `secure-signer` | Makes BLS validator keys inside the machine, signs for a consensus client, signs deposits, and keeps a slashing protection file for each key. | Local emulator |
-| `validator` | Makes a BLS validator key, splits it into key shares encrypted for a set of Puffer guardians, and signs for a consensus client. | Local emulator |
-| `guardian` | Makes a Puffer guardian key, checks a validator's new key and keeps its key share, and signs voluntary exits. | Local emulator, and a GCP TDX machine on the Hoodi test network |
+| `secure-signer` | Makes BLS validator keys inside the machine, signs for a consensus client, signs deposits, and keeps a slashing protection file for each key. | A node operator, as the remote signer of a validator |
+| `validator` | Makes a BLS validator key, splits it into key shares encrypted for a set of Puffer guardians, and signs for a consensus client. | A node operator in the Puffer protocol |
+| `guardian` | Makes a Puffer guardian key, checks a validator's new key and keeps its key share, and signs voluntary exits. | A Puffer guardian |
 
-The emulator tests check the programs and their checks, not the hardware. Details are on the [Home page of the documentation](https://pufferfinance.github.io/secure-signer).
+This TDX version is new, and its workload files use a debug base image for now, so use it on test networks only. The guardian runs on a TDX machine for the Puffer protocol on the Hoodi test network.
 
 ## Start here
 
@@ -22,7 +22,7 @@ The emulator tests check the programs and their checks, not the hardware. Detail
 - Call them from your code: [API reference](https://pufferfinance.github.io/secure-signer/api) and [Check an attestation](https://pufferfinance.github.io/secure-signer/check-attestation)
 - You ran the SGX version: [Moving from the SGX version](https://pufferfinance.github.io/secure-signer/moving-from-sgx) and [The older SGX version](https://pufferfinance.github.io/secure-signer/sgx-version)
 - Build, test, and the layout of the repository: [Developers](https://pufferfinance.github.io/secure-signer/developers/)
-- Build and publish a workload: [container/README.md](container/README.md)
+- Run a program on a TDX machine: [Run it on a TDX machine](https://pufferfinance.github.io/secure-signer/run-on-tdx)
 
 The pages are also in the [`docs`](docs) folder. The API description is [`resources/openapi.yaml`](resources/openapi.yaml).
 
@@ -40,7 +40,7 @@ The crate `puffersecuresigner` is also a Rust library, with HTTP clients for the
 
 ## The command line client
 
-The command line client of the SGX version (`src/cli`) was not moved to TDX and does not build. Use the HTTP API.
+The command line client of the SGX version (`src/cli`) is not part of the TDX version. Use the HTTP API.
 
 ## Acknowledgements
 

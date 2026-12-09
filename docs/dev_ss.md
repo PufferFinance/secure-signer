@@ -50,7 +50,7 @@ Run them one at a time (`--test-threads 1`): some tests share the key folders. T
 | `src/eth2/` | Ethereum consensus types, signing roots, and the slashing protection file (`slash_protection.rs`). |
 | `src/io/` | Key files, the attestation evidence (`remote_attestation.rs`) and the SessionRegistry calls (`session_registry.rs`). |
 | `src/client/` | An HTTP client library for the three programs, used by other Puffer tools and by the tests. |
-| `src/cli/` | The command line client of the SGX version. Not moved to TDX, and not built. |
+| `src/cli/` | The command line client of the SGX version. Not part of the TDX version, and not built. |
 | `crates/atakit-portal-client/` | The client for the Automata portal socket. |
 | `container/` | The `Dockerfile` and the three workload files (`atakit-workload.toml`), and `container/README.md` with the workload notes. |
 | `atakit-emulator.toml`, `justfile` | The emulator settings and the short commands used in [Run it locally]({{ site.baseurl }}/run-locally/). |

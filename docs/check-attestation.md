@@ -8,7 +8,7 @@ nav_order: 6
 
 Every key generation answer carries an `evidence` object. With it, anyone can check on chain that the key was made inside a workload that runs in a TDX machine, and which workload it was. This page shows the check for a BLS key of the secure-signer, with `cast` from Foundry.
 
-The commands below were run on 8 Dec 2026 against the local emulator chain of [Run it locally]({{ site.baseurl }}/run-locally/) (step 7). On a real TDX machine you run the same calls against the public chain where the session is registered (Hoodi in our tests).
+The example uses the local emulator chain of [Run it locally]({{ site.baseurl }}/run-locally/) (step 7). For a real TDX machine, run the same calls against the public chain where its session is registered, for example Hoodi.
 {: .note }
 
 ## What the evidence means
