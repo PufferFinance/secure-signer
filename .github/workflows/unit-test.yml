@@ -1,36 +1,91 @@
-name: secure-signer CI
+name: build and test
 
 on:
   push:
     branches: [ main ]
-    paths: .github/workflows/unit-test.yml
   pull_request:
-    branches: [ main ]
-    paths: .github/workflows/unit-test.yml
-    
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
   test:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      CARGO_TERM_COLOR: always
+      # The runner is not a TDX machine. With CVM_AGENT_STUB=true the code
+      # returns empty attestation evidence instead of calling the portal
+      # socket. The three programs and the test process both need it.
+      CVM_AGENT_STUB: "true"
     steps:
-      - name: 'Checkout latest'
-        uses: actions/checkout@v3
-      
-      - name: 'Install rust'
-        run: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --default-toolchain none -y
-        shell: bash
-        
-      - name: 'Make tests'
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install system packages
         run: |
-          cd tests
-          make
-        shell: bash
-        
-      - name: 'Clean up archives'
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libssl-dev
+
+      # With no name, rustup installs the version from rust-toolchain.toml.
+      - name: Install Rust
         run: |
-          cd tests
-          make clean-archives
-        shell: bash
-  
-      - name: 'Run unit-tests'
-        run: cargo test -- --test-threads 1 
-        shell: bash
+          rustup toolchain install
+          rustc --version
+
+      - name: Cache cargo files
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: cargo-${{ runner.os }}-
+
+      - name: Cache consensus spec tests
+        uses: actions/cache@v4
+        with:
+          path: tests/consensus-spec-tests
+          key: consensus-spec-tests-${{ hashFiles('tests/Makefile') }}
+
+      - name: Download consensus spec tests
+        run: |
+          if [ ! -d tests/consensus-spec-tests ]; then
+            make -C tests
+            make -C tests clean-archives
+          fi
+
+      - name: Build the three programs
+        run: cargo build --locked --bins
+
+      # The client tests call fixed ports: secure-signer 9001, guardian 9002,
+      # validator 9003 (src/client). They get CVM_AGENT_STUB from the job env.
+      # Each program gets its own folder for its keys.
+      - name: Start the three programs for the client tests
+        run: |
+          start() {
+            dir="$RUNNER_TEMP/servers/$1"
+            mkdir -p "$dir"
+            (cd "$dir" && env "$2=$3" RUST_LOG=info \
+              nohup "$GITHUB_WORKSPACE/target/debug/$1" > "$dir.log" 2>&1 &)
+          }
+          start secure-signer SECURE_SIGNER_PORT 9001
+          start guardian GUARDIAN_PORT 9002
+          start validator VALIDATOR_PORT 9003
+          for port in 9001 9002 9003; do
+            for i in $(seq 1 60); do
+              curl -sf "http://localhost:$port/upcheck" > /dev/null && break
+              sleep 1
+            done
+            curl -sf "http://localhost:$port/upcheck" > /dev/null || { echo "No program answers on port $port"; exit 1; }
+          done
+
+      # One thread: some key folder tests share files on disk.
+      - name: Run the tests
+        run: cargo test --locked --workspace -- --test-threads 1
+
+      - name: Show the program logs
+        if: always()
+        run: tail -n 100 "$RUNNER_TEMP"/servers/*.log || true

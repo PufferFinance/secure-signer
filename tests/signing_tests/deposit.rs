@@ -3,7 +3,6 @@ use crate::common::bls_keygen_helper::register_new_bls_key;
 use crate::common::{eth_specs, signing_helper::*};
 use puffersecuresigner::eth2::eth_signing::*;
 use puffersecuresigner::eth2::eth_types::*;
-use puffersecuresigner::strip_0x_prefix;
 use std::path::PathBuf;
 
 fn deposit_request() -> BLSSignMsg {
@@ -43,6 +42,7 @@ async fn test_aggregate_route_fails_from_invalid_pk_hex() {
     assert_eq!(status, 400);
 }
 
+// The sign route refuses deposit messages (#60), so these tests expect 400.
 #[tokio::test]
 async fn test_aggregate_deposit_happy_path() {
     let port = common::read_secure_signer_port();
@@ -51,22 +51,19 @@ async fn test_aggregate_deposit_happy_path() {
     let (_resp, status) = make_signing_route_request(req, &bls_pk_hex, port)
         .await
         .unwrap();
-    assert_eq!(status, 200);
+    assert_eq!(status, 400);
 }
 
 #[tokio::test]
 async fn test_aggregate_deposit_happy_path_test_vec() {
     let port = None;
-    let exp_sig = Some("82cc787865c0fb7147fe7350dd5a71f5d92c6a1771eb951826f6b339a319e1904a2310d5d3cbc5e2d0e5f35f2bfe6da5164c33114663222d4238a43d495876dae873dc6af338c4af4f6dbe1ae181331581bdcd353509a2356977b6625c9ab0e5".to_string());
     let req = deposit_request();
     let bls_pk_hex = common::setup_dummy_keypair();
     let (resp, status) = make_signing_route_request(req, &bls_pk_hex, port)
         .await
         .unwrap();
-    assert_eq!(status, 200);
-    let sig = resp.unwrap().signature;
-    let got_sig: String = strip_0x_prefix!(sig);
-    assert_eq!(exp_sig.unwrap(), got_sig);
+    assert_eq!(status, 400);
+    assert!(resp.is_none());
 }
 
 #[tokio::test]
@@ -79,12 +76,12 @@ async fn test_sync_committee_message_eth2_specs() {
     let (_resp, status) = make_signing_route_request(req, &bls_pk_hex, port)
         .await
         .unwrap();
-    assert_eq!(status, 200);
+    assert_eq!(status, 400);
     let msgs = eth_specs::get_all_test_vecs("DepositMessage").unwrap();
     for msg in msgs.into_iter() {
         let (_resp, status) = make_signing_route_request(msg, &bls_pk_hex, port)
             .await
             .unwrap();
-        assert_eq!(status, 200);
+        assert_eq!(status, 400);
     }
 }
