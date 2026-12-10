@@ -7,7 +7,7 @@ nav_order: 1
 
 # secure-signer
 
-The secure-signer is a remote signer for one or more Ethereum validators. It makes the BLS keys inside the TDX machine, signs for a consensus client with the Web3Signer sign API, and keeps a slashing protection file for each key. This is the program that the Ethereum Foundation grant was for.
+The secure-signer is a remote signer for one or more Ethereum validators. It makes the BLS keys inside the TDX machine, signs for a consensus client with the Web3Signer sign API, and keeps a slashing protection file for each key.
 
 **Who runs it:** a node operator, next to their consensus client.
 
