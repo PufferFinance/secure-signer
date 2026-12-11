@@ -19,7 +19,7 @@
 # in the templates via {{ site.myvariable }}.
 
 title: Secure-Signer
-description: Remote Signing tool for Ethereum consensus clients
+description: Remote signer for Ethereum validators, in Intel TDX confidential machines
 baseurl: "/secure-signer" # the subpath of your site, e.g. /blog
 url: "https://github.com/PufferFinance" # the base hostname & protocol for your site, e.g. http://example.com
 
@@ -50,6 +50,10 @@ exclude:
    - vendor/cache/
    - vendor/gems/
    - vendor/ruby/
+ # repository notes that are not pages of this site:
+   - atakit-migration-status.md
+   - local-development.md
+   - testing.md
  # specific to the theme website:
    - bin/
    - lib/

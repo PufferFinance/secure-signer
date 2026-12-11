@@ -1,0 +1,561 @@
+openapi: 3.0.3
+info:
+  title: Secure-Signer API
+  version: TDX
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+  description: |
+    The HTTP routes of the three Secure-Signer programs in the Intel TDX version:
+    `secure-signer`, `validator` and `guardian`. Each program has only the routes
+    under its own tag. `GET /upcheck` is on all three.
+
+    **Port.** Each program reads its port from `SECURE_SIGNER_PORT`,
+    `VALIDATOR_PORT` or `GUARDIAN_PORT`, else from the first command line
+    argument. The default is 9001 for `secure-signer` and 3031 for `validator`
+    and `guardian`. In the workload files all three listen on 9001.
+
+    **Fork version.** `GENESIS_FORK_VERSION` (or the second argument) sets the
+    genesis fork version as hex. The default is `00000000`.
+
+    **Data.** Keys are kept in `./data/keys/bls_keys/` and `./data/keys/eth_keys/`,
+    and slashing protection files in `./data/slashing/`, relative to the folder
+    where the program starts.
+
+    **Errors.** Error answers are plain text, not JSON. A request body that does
+    not fit the format below is refused before the program sees it, with a 4xx
+    code and a plain text reason (for example HTTP 422 for a missing field).
+
+    **No login.** The programs do not check who calls them. Do not open their
+    ports to the internet; let only your own systems reach them.
+
+    **Attestation evidence.** With `CVM_AGENT_STUB=true` (used only for tests)
+    every evidence field is empty. See the page "Check an attestation" on the
+    Secure-Signer site for how to check the evidence.
+
+security: []
+
+servers:
+  - url: http://localhost:9001
+
+tags:
+  - name: secure-signer
+    description: Remote signer for Ethereum validators, with slashing protection.
+  - name: validator
+    description: Makes validator keys split into encrypted key shares for Puffer guardians.
+  - name: guardian
+    description: Holds a Puffer guardian's keys, checks validator keys, signs exits.
+  - name: all programs
+    description: Routes that all three programs have.
+
+paths:
+  /upcheck:
+    get:
+      tags: [all programs]
+      summary: Health check
+      operationId: upcheck
+      responses:
+        '200':
+          description: The program is running. The body is empty.
+
+  # ---------------- secure-signer ----------------
+  /eth/v1/keygen/bls:
+    post:
+      tags: [secure-signer]
+      summary: Make a BLS validator key
+      description: |
+        Makes a new BLS key inside the machine, saves it, and makes an empty
+        slashing protection file for it. The portal signs the 48-byte public key.
+      operationId: secureSignerBlsKeygen
+      responses:
+        '201':
+          description: The new key and its evidence.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KeyGenResponse' }
+        '500':
+          $ref: '#/components/responses/TextError'
+  /eth/v1/keygen/secp256k1:
+    post:
+      tags: [secure-signer]
+      summary: Make an ETH (secp256k1) key
+      description: |
+        Makes a new secp256k1 key inside the machine and saves it. `pk_hex` is the
+        uncompressed public key (65 bytes). The portal signs the compressed
+        public key (33 bytes).
+      operationId: secureSignerEthKeygen
+      responses:
+        '201':
+          description: The new key and its evidence.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KeyGenResponse' }
+        '500':
+          $ref: '#/components/responses/TextError'
+    get:
+      tags: [secure-signer]
+      summary: List the ETH keys
+      description: The public keys are in compressed form (33 bytes).
+      operationId: secureSignerListEthKeys
+      responses:
+        '200':
+          description: The list of keys.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListKeysResponse' }
+        '500':
+          description: The keys could not be read. The body is empty.
+  /eth/v1/keystores:
+    get:
+      tags: [secure-signer, validator]
+      summary: List the BLS keys
+      operationId: listBlsKeys
+      responses:
+        '200':
+          description: The list of keys.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListKeysResponse' }
+        '500':
+          description: The keys could not be read. The body is empty.
+  /api/v1/eth2/deposit:
+    post:
+      tags: [secure-signer]
+      summary: Sign a deposit
+      description: |
+        Signs the deposit message for one of the program's own BLS keys and
+        returns six fields: `pubkey`, `withdrawal_credentials`, `amount`,
+        `signature`, `deposit_message_root` and `deposit_data_root`. The hex
+        values have no `0x`, and `amount` is a number in gwei.
+      operationId: secureSignerDeposit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DepositRequest' }
+      responses:
+        '200':
+          description: The deposit data.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DepositResponse' }
+        '400':
+          description: The public key is not a valid BLS public key. Plain text.
+        '412':
+          description: The program has no such key ("This validator key does not exist"). Plain text.
+        '500':
+          $ref: '#/components/responses/TextError'
+  /api/v1/eth2/sign/{bls_pk_hex}:
+    post:
+      tags: [secure-signer, validator]
+      summary: Sign for a consensus client (Web3Signer format)
+      description: |
+        Signs a message with the BLS key `bls_pk_hex`. The body is a Web3Signer
+        sign request: a field `type` and the fields of that type next to it.
+
+        Before it signs a block (`BLOCK`, `BLOCK_V2`) or an attestation
+        (`ATTESTATION`), the program reads the key's slashing protection file.
+        It refuses (HTTP 412) a block whose slot is not higher than the highest
+        slot it signed before, and an attestation whose source epoch is lower
+        than the highest source epoch it signed before, or whose target epoch is
+        not higher than the highest target epoch it signed before. This simple
+        rule also refuses every double vote and every surround vote. If the
+        message is allowed, it writes the new slot or epochs to the file, then
+        signs.
+
+        The key's slashing protection file must exist for every type, or the
+        answer is HTTP 500.
+      operationId: signBls
+      parameters:
+        - name: bls_pk_hex
+          in: path
+          required: true
+          description: The BLS public key, as hex (48 bytes).
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SignRequest' }
+      responses:
+        '200':
+          description: The BLS signature.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SignatureResponse' }
+        '400':
+          description: |
+            Plain text. A request with type `DEPOSIT` gets "Signing deposit
+            message not allowed". A key that is not a 48-byte hex value gets "Bad bls_pk_hex".
+        '412':
+          description: |
+            Plain text: "Signing operation failed due to slashing protection rules".
+        '500':
+          $ref: '#/components/responses/TextError'
+
+  # ---------------- validator ----------------
+  /bls/v1/keygen:
+    post:
+      tags: [validator]
+      summary: Make a validator key split for guardians
+      description: |
+        Makes a BLS key, splits it into threshold key shares (one for each guardian
+        key in `guardianPubkeys`), encrypts each share for its guardian, saves the
+        key and its slashing protection file, and signs the 32 ETH deposit. With
+        `doRemoteAttestation: true`, the portal signs a payload built from the
+        answer, and the session fields are filled.
+      operationId: validatorKeygen
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ValidatorKeygenRequest' }
+      responses:
+        '201':
+          description: The key payload. Each guardian gets it in `keygenPayload` of `POST /guardian/v1/validate-custody`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BlsKeygenPayload' }
+        '500':
+          description: The key could not be made. The body is empty.
+  /api/v1/eth2/publicKeys:
+    get:
+      tags: [validator]
+      summary: List the BLS keys for a consensus client
+      operationId: validatorPublicKeys
+      responses:
+        '200':
+          description: A plain list of `0x` hex public keys.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { type: string }
+        '500':
+          description: The keys could not be read. The body is empty.
+
+  # ---------------- guardian ----------------
+  /eth/v1/keygen:
+    post:
+      tags: [guardian]
+      summary: Make a guardian ETH key
+      description: |
+        Makes a new secp256k1 key. The portal signs
+        `abi.encode("ROTATE_GUARDIAN_KEY", guardian_module_address, chain_id, block_number, public_key)`,
+        so the guardian contract can check the key. `pk_hex` is the uncompressed
+        public key (65 bytes).
+      operationId: guardianKeygen
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GuardianKeygenRequest' }
+      responses:
+        '201':
+          description: The new key and its evidence.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KeyGenResponse' }
+        '500':
+          $ref: '#/components/responses/TextError'
+    get:
+      tags: [guardian]
+      summary: List the guardian ETH keys
+      description: The public keys are in compressed form (33 bytes).
+      operationId: guardianListKeys
+      responses:
+        '200':
+          description: The list of keys.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListKeysResponse' }
+        '500':
+          description: The keys could not be read. The body is empty.
+  /guardian/v1/validate-custody:
+    post:
+      tags: [guardian]
+      summary: Check a validator key and keep the guardian's key share
+      description: |
+        Checks, in this order: (1) with `verifySession: true`, that the session
+        fields are not empty and that the SessionRegistry confirms the portal
+        signature over the validator's payload, and, if `workloadId` is not
+        empty, that the session belongs to that workload; (2) the deposit
+        signature and the deposit data root; (3) that the guardian can decrypt
+        its key share and that the share fits the public key set. If one check
+        fails, the answer is HTTP 500 with the reason, and nothing is kept.
+
+        Then it saves the key share and signs, with its ETH key, the keccak256
+        hash of `abi.encode(guardianModuleAddress, chainId, validatorIndex,
+        public key, withdrawal credentials, deposit signature, deposit data root)`.
+
+        The session check needs `SESSION_REGISTRY_ADDRESS` and
+        `SESSION_REGISTRY_RPC_URL` (or `EMULATOR_RPC_URL`).
+      operationId: guardianValidateCustody
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ValidateCustodyRequest' }
+      responses:
+        '200':
+          description: The guardian's signature and the checked values.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidateCustodyResponse' }
+        '500':
+          $ref: '#/components/responses/TextError'
+  /guardian/v1/sign-exit:
+    post:
+      tags: [guardian]
+      summary: Sign a voluntary exit with the guardian's key share
+      description: The exit message is for epoch 0.
+      operationId: guardianSignExit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SignExitRequest' }
+      responses:
+        '200':
+          description: The signature share and the signed message root.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SignExitResponse' }
+        '500':
+          $ref: '#/components/responses/TextError'
+
+components:
+  responses:
+    TextError:
+      description: The operation failed. The body is a plain text reason.
+      content:
+        text/plain:
+          schema: { type: string }
+
+  schemas:
+    PublicIdentity:
+      type: object
+      description: |
+        A public key in the form that the SessionRegistry contract uses: the
+        key type and the key. Note the field name `typeId` (camel case), not
+        `type_id`.
+      properties:
+        typeId:
+          type: integer
+          example: 3
+          description: 'The key type. `3` is a secp256k1 key. Both keys below had type `3` in our runs.'
+        key:
+          type: string
+          example: '0x046e3100026be91a2d2dbb1d7f950e75546d9985a8c7112d180445afc7fd9c389a70c3ddf31f7cda7a53f0f08bf7d4d910dc2c09e770783c362ced366b458b7a9b'
+          description: 'The public key, `0x` hex. For type `3` it is the uncompressed key: 65 bytes, starting with `04`.'
+    AttestationEvidence:
+      type: object
+      description: |
+        The proof that the new key was made inside a TDX machine that runs a
+        known workload. It replaces the SGX fields `raw_report`,
+        `signed_report` and `signing_cert` of the older version.
+
+        The portal signs the message with the session key. To check the
+        proof, call `SessionRegistry.verifySessionSignature` with
+        `session_id`, `session_public_key`, the signed digest and
+        `signature`, then `SessionRegistry.getSession(session_id)` to read
+        the workload id. See "Check an attestation" on the site.
+
+        With `CVM_AGENT_STUB=true` (tests only), the program does not ask the
+        portal, and all four fields have empty or zero values.
+      properties:
+        session_id: { type: string, description: 'The session id, `0x` hex (32 bytes).' }
+        signature: { type: string, description: 'The portal signature, `0x` hex (65 bytes).' }
+        session_public_key:
+          allOf: [ { $ref: '#/components/schemas/PublicIdentity' } ]
+          description: |
+            The public key of the session. The portal made the session key
+            when the machine started, and registered the session on chain.
+            `signature` was made with this key. Give `typeId` and `key` as
+            they are to `SessionRegistry.verifySessionSignature`.
+        owner_public_key:
+          allOf: [ { $ref: '#/components/schemas/PublicIdentity' } ]
+          description: |
+            The public key of the session owner: the operator key that was
+            given with `--owner-key` to `atakit cloud deploy` when the machine
+            started. The caller does not send it. The program reads it from
+            the portal: it asks the portal for the evidence of the session,
+            checks that this evidence is for the same session and the same
+            session key as `signature`, and takes the owner key from the
+            owner's signed approval in it. If the portal cannot give the
+            owner key (for example, the session is bound only locally and not
+            registered on chain), the call fails with an error and returns no
+            evidence. On the secure-signer this is HTTP 500, and the new key is
+            already saved on the disk at that point.
+
+            The program itself does not check this key against anything. A
+            contract that wants to know who runs the machine can compare it
+            with `SessionRegistry.getSessionOwner(session_id)`, which returns
+            the fingerprint of the owner key. The Puffer guardian contract
+            used in our Hoodi test does this check, and it needs type `3`
+            and a 65-byte key.
+    KeyGenResponse:
+      type: object
+      properties:
+        pk_hex: { type: string, description: 'The new public key, `0x` hex.' }
+        evidence: { $ref: '#/components/schemas/AttestationEvidence' }
+    ListKeysResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              pubkey: { type: string, description: 'A public key, `0x` hex.' }
+    SignatureResponse:
+      type: object
+      properties:
+        signature: { type: string, description: 'The BLS signature, `0x` hex (96 bytes).' }
+
+    Fork:
+      type: object
+      properties:
+        previous_version: { type: string, example: '0x10000910' }
+        current_version: { type: string, example: '0x10000910' }
+        epoch: { type: string, description: 'A number in quotes, example "0".' }
+    ForkInfo:
+      type: object
+      properties:
+        fork: { $ref: '#/components/schemas/Fork' }
+        genesis_validators_root: { type: string, description: '`0x` hex, 32 bytes.' }
+
+    SignRequest:
+      type: object
+      required: [type]
+      description: |
+        A Web3Signer sign request. All types except `VALIDATOR_REGISTRATION`
+        carry `fork_info`. `signingRoot` is optional. The message itself is in one
+        field, named by the type:
+
+        | `type` | Message field |
+        | --- | --- |
+        | `BLOCK` | `block` |
+        | `BLOCK_V2` | `beacon_block` |
+        | `ATTESTATION` | `attestation` |
+        | `RANDAO_REVEAL` | `randao_reveal` |
+        | `AGGREGATE_AND_PROOF` | `aggregate_and_proof` |
+        | `AGGREGATION_SLOT` | `aggregation_slot` |
+        | `VOLUNTARY_EXIT` | `voluntary_exit` |
+        | `SYNC_COMMITTEE_MESSAGE` | `sync_committee_message` |
+        | `SYNC_COMMITTEE_SELECTION_PROOF` | `sync_aggregator_selection_data` |
+        | `SYNC_COMMITTEE_CONTRIBUTION_AND_PROOF` | `contribution_and_proof` |
+        | `VALIDATOR_REGISTRATION` | `validator_registration` |
+
+        The fields inside each message follow the Web3Signer Eth2 API. A request
+        with type `DEPOSIT` gets HTTP 400; use `POST /api/v1/eth2/deposit` on the
+        secure-signer instead.
+      properties:
+        type:
+          type: string
+          enum: [BLOCK, BLOCK_V2, ATTESTATION, RANDAO_REVEAL, AGGREGATE_AND_PROOF, AGGREGATION_SLOT, VOLUNTARY_EXIT, SYNC_COMMITTEE_MESSAGE, SYNC_COMMITTEE_SELECTION_PROOF, SYNC_COMMITTEE_CONTRIBUTION_AND_PROOF, VALIDATOR_REGISTRATION]
+        fork_info: { $ref: '#/components/schemas/ForkInfo' }
+        signingRoot: { type: string, description: 'Optional. `0x` hex, 32 bytes.' }
+      additionalProperties: true
+
+    DepositMessage:
+      type: object
+      properties:
+        pubkey: { type: string, description: 'The BLS public key, `0x` hex.' }
+        withdrawal_credentials: { type: string, description: '`0x` hex, 32 bytes.' }
+        amount: { type: string, description: 'In gwei, a number in quotes, example "32000000000".' }
+    DepositRequest:
+      type: object
+      required: [deposit, genesis_fork_version]
+      properties:
+        signingRoot: { type: string, description: 'Optional. `0x` hex, 32 bytes.' }
+        deposit: { $ref: '#/components/schemas/DepositMessage' }
+        genesis_fork_version: { type: string, example: '0x10000910' }
+    DepositResponse:
+      type: object
+      properties:
+        pubkey: { type: string }
+        withdrawal_credentials: { type: string }
+        amount: { type: integer, description: 'In gwei.' }
+        signature: { type: string }
+        deposit_message_root: { type: string }
+        deposit_data_root: { type: string }
+
+    ValidatorKeygenRequest:
+      type: object
+      required: [guardianPubkeys, withdrawalCredentials, threshold, forkVersion, doRemoteAttestation]
+      properties:
+        guardianPubkeys:
+          type: array
+          description: The guardians' ETH public keys, hex (the `pk_hex` of `POST /eth/v1/keygen` on each guardian).
+          items: { type: string }
+        withdrawalCredentials: { type: string, description: '32 bytes as hex, with no `0x`.' }
+        threshold: { type: integer, description: 'How many key shares are needed to sign.' }
+        forkVersion:
+          type: array
+          description: The fork version as a list of 4 numbers, for example `[16, 0, 9, 16]` for `0x10000910`.
+          items: { type: integer }
+        doRemoteAttestation: { type: boolean, description: 'If true, the portal signs the payload.' }
+    BlsKeygenPayload:
+      type: object
+      description: Hex values here have no `0x`, except where the portal gives one.
+      properties:
+        bls_pub_key_set: { type: string, description: 'The public key set of the shares, hex.' }
+        bls_pub_key: { type: string, description: 'The validator public key, hex.' }
+        signature: { type: string, description: 'The deposit signature, hex.' }
+        deposit_data_root: { type: string, description: 'hex.' }
+        bls_enc_priv_key_shares:
+          type: array
+          description: One encrypted key share for each guardian, in the order of `guardianPubkeys`.
+          items: { type: string }
+        session_id: { type: string, description: 'Empty without remote attestation.' }
+        attestation_signature: { type: string, description: 'The portal signature. Empty without remote attestation.' }
+        session_public_key: { type: string, description: 'The session public key, `0x` hex (only the key, no type). Empty without remote attestation.' }
+        guardian_eth_pub_keys:
+          type: array
+          description: The guardians' public keys, uncompressed, hex.
+          items: { type: string }
+        withdrawal_credentials: { type: string, description: 'hex.' }
+        fork_version:
+          type: array
+          items: { type: integer }
+
+    GuardianKeygenRequest:
+      type: object
+      required: [block_number, guardian_module_address, chain_id]
+      properties:
+        block_number: { type: integer }
+        guardian_module_address: { type: string, description: 'The guardian contract address, `0x` hex.' }
+        chain_id: { type: integer }
+    ValidateCustodyRequest:
+      type: object
+      required: [keygenPayload, guardianEnclavePublicKey, workloadId, verifySession, validatorIndex, chainId, guardianModuleAddress]
+      properties:
+        keygenPayload: { $ref: '#/components/schemas/BlsKeygenPayload' }
+        guardianEnclavePublicKey: { type: string, description: 'The guardian''s ETH public key (from `POST /eth/v1/keygen`), as Base64 of the 65 key bytes.' }
+        workloadId: { type: string, description: 'The expected workload id of the validator, `0x` hex. Empty means no workload check.' }
+        verifySession: { type: boolean, description: 'If true, check the portal signature with the SessionRegistry.' }
+        validatorIndex: { type: integer }
+        chainId: { type: integer }
+        guardianModuleAddress: { type: string, description: '`0x` hex.' }
+    ValidateCustodyResponse:
+      type: object
+      properties:
+        enclaveSignature: { type: string, description: 'The guardian''s ETH signature over the custody hash.' }
+        blsPubKey: { type: string }
+        withdrawalCredentials: { type: string }
+        depositSignature: { type: string }
+        depositDataRoot: { type: string }
+    SignExitRequest:
+      type: object
+      required: [blsPubKeySet, guardianIndex, validatorIndex, forkInfo]
+      properties:
+        blsPubKeySet: { type: string, description: 'The `bls_pub_key_set` from the validator''s key payload.' }
+        guardianIndex: { type: integer, description: 'The index of this guardian''s key share.' }
+        validatorIndex: { type: integer }
+        forkInfo: { $ref: '#/components/schemas/ForkInfo' }
+    SignExitResponse:
+      type: object
+      properties:
+        signature: { type: string, description: 'The signature with the guardian''s key share.' }
+        message: { type: string, description: 'The signing root of the exit message.' }
